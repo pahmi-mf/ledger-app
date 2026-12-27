@@ -16,9 +16,11 @@ Multi-book invoice and cashflow tracker for freelancers and small businesses, bu
 ledger-app/
 ├── backend/   # Laravel 13 REST API (Sanctum) + Filament v5 Admin Panel
 ├── mobile/    # Flutter mobile application (Android & iOS)
-└── docs/      # Architecture notes and MVP v1 blueprint
+└── docs/      # PRD, architecture blueprint, and MVP v1 prioritization
 ```
 
 ## Documentation
 
-See [`docs/BLUEPRINT.md`](docs/BLUEPRINT.md) for the MVP v1 product specification, database schema, REST API contract, and Flutter screen plan.
+- [`docs/PRD.md`](docs/PRD.md) — MVP v1 product requirements, feature list, and scope boundaries.
+- [`docs/BLUEPRINT.md`](docs/BLUEPRINT.md) — Architecture patterns, database ERD, REST API contract, and Flutter screen plan.
+- [`docs/PRIORITIZATION.md`](docs/PRIORITIZATION.md) — Active MVP v1 issue order and project board.
