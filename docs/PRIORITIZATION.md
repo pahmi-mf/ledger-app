@@ -3,7 +3,7 @@
 ## Milestone aktif
 - **Milestone:** `MVP v1` (Target: 2027-01-10)
 - **Integration branch:** `main`
-- **Boards:** Belum menggunakan GitHub Project Board terpisah (sumber antrean langsung dari Milestone `MVP v1` dan urutan di bawah).
+- **Boards:** [LedgerApp Project #4](https://github.com/users/pahmi-mf/projects/4) (`owner: pahmi-mf`, `project number: 4`)
 
 ## Urutan Prioritas
 1. Pondasi backend & skema database (P0)
