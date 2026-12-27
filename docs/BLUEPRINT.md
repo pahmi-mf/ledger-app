@@ -10,15 +10,15 @@
 ## 2. Database Schema (7 Tables)
 
 1. `users`: `id`, `name`, `email`, `password`, timestamps.
-2. `books`: `id`, `user_id` (FK), `name`, `currency` (default `IDR`), `description`, soft deletes.
-3. `categories`: `id`, `book_id` (FK), `name`, `type` (`income` | `expense`), `is_system`.
+2. `books`: `id`, `user_id` (FK), `name`, `invoice_prefix` (default `INV`, max 10 chars), `currency` (default `IDR`), `description`, soft deletes.
+3. `categories`: `id`, `book_id` (FK), `name`, `type` (`income` | `expense`), `is_system` (each book seeds a default system `income` category, e.g. `Invoice Payment`, used by automatic invoice reconciliation).
 4. `customers`: `id`, `book_id` (FK), `name`, `phone_wa`, `email`, `notes`.
-5. `invoices`: `id`, `book_id` (FK), `customer_id` (FK), `invoice_number` (unique), `issue_date`, `due_date`, `status` (`draft` | `unpaid` | `paid`), `total_amount`, `paid_at`, `notes`. (`overdue` is derived when `status = unpaid` and `today > due_date`).
+5. `invoices`: `id`, `book_id` (FK), `customer_id` (FK), `invoice_number` (composite unique `(book_id, invoice_number)`, formatted `<invoice_prefix>-YYYYMM-NNN`), `issue_date`, `due_date`, `status` (`draft` | `unpaid` | `paid`), `total_amount`, `paid_at`, `notes`. (`overdue` is derived when `status = unpaid` and `today > due_date`).
 6. `invoice_items`: `id`, `invoice_id` (FK), `description`, `qty`, `unit_price`, `subtotal`.
 7. `transactions`: `id`, `book_id` (FK), `category_id` (FK), `invoice_id` (nullable unique FK), `type` (`income` | `expense`), `amount`, `payment_method` (`cash` | `transfer` | `qris`), `transaction_date`, `note`.
 
 ### Core Invariant: Mark Invoice as Paid
-`POST /api/v1/books/{book}/invoices/{invoice}/mark-paid` must execute inside `DB::transaction()` with row locking (`lockForUpdate()`), be idempotent if already `paid`, update `status = paid` and `paid_at`, and create one linked `income` record in `transactions`.
+`POST /api/v1/books/{book}/invoices/{invoice}/mark-paid` must execute inside `DB::transaction()` with row locking (`lockForUpdate()`), be idempotent if already `paid`, update `status = paid` and `paid_at`, and create one linked `income` record in `transactions` assigned to the book's default system `income` category (`is_system = true`).
 
 ## 3. REST API Endpoints (`/api/v1`)
 
