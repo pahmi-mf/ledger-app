@@ -9,6 +9,20 @@
 
 ## 2. Architecture & Design Patterns
 
+```mermaid
+flowchart TD
+    FL["Flutter App<br/>(Android & iOS Simulator)"]
+    API["Laravel 13 API<br/>(Sanctum + Policy + Actions)"]
+    FIL["Filament v5 Admin<br/>(Dashboard & Web CRUD)"]
+    WA(["WhatsApp App<br/>(wa.me deep link)"])
+    DB[("PostgreSQL / MySQL")]
+
+    FL -->|"REST JSON (Dio)"| API
+    FL -.->|"url_launcher"| WA
+    API -->|"Eloquent + DB::transaction"| DB
+    FIL -->|"Shared Actions & Models"| DB
+```
+
 We intentionally avoid heavy boilerplate (no full Clean Architecture with redundant entity/use-case/mapper layers) and use pragmatic, testable patterns:
 
 - **Backend (Laravel 13 + Filament v5) — Action / Service Pattern:**

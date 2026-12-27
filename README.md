@@ -10,6 +10,22 @@ Multi-book invoice and cashflow tracker for freelancers and small businesses, bu
 - **Zero-Cost WhatsApp Reminders:** One-tap pre-filled payment reminders via `wa.me` deep links.
 - **Dual Interface:** Mobile app (Flutter) for fast daily entries and reminders, paired with a web admin dashboard (Laravel Filament v5) for monthly reporting and master-data management.
 
+## System Architecture
+
+```mermaid
+flowchart TD
+    FL["Flutter App<br/>(Android & iOS Simulator)"]
+    API["Laravel 13 API<br/>(Sanctum + Policy + Actions)"]
+    FIL["Filament v5 Admin<br/>(Dashboard & Web CRUD)"]
+    WA(["WhatsApp App<br/>(wa.me deep link)"])
+    DB[("PostgreSQL / MySQL")]
+
+    FL -->|"REST JSON (Dio)"| API
+    FL -.->|"url_launcher"| WA
+    API -->|"Eloquent + DB::transaction"| DB
+    FIL -->|"Shared Actions & Models"| DB
+```
+
 ## Repository Structure
 
 ```text
