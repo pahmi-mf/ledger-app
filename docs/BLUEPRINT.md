@@ -1,0 +1,47 @@
+# LedgerApp — MVP v1 Blueprint
+
+## 1. Overview
+
+- **Product:** Multi-book invoice and cashflow tracker for freelancers and small businesses.
+- **Backend & Web Admin:** Laravel 13 + Sanctum REST API + Filament v5.
+- **Mobile App:** Flutter (`flutter_riverpod`, `go_router`, `dio`, `flutter_secure_storage`, `url_launcher`, `intl`).
+- **Database:** PostgreSQL / MySQL (SQLite supported for local development and tests).
+
+## 2. Database Schema (7 Tables)
+
+1. `users`: `id`, `name`, `email`, `password`, timestamps.
+2. `books`: `id`, `user_id` (FK), `name`, `currency` (default `IDR`), `description`, soft deletes.
+3. `categories`: `id`, `book_id` (FK), `name`, `type` (`income` | `expense`), `is_system`.
+4. `customers`: `id`, `book_id` (FK), `name`, `phone_wa`, `email`, `notes`.
+5. `invoices`: `id`, `book_id` (FK), `customer_id` (FK), `invoice_number` (unique), `issue_date`, `due_date`, `status` (`draft` | `unpaid` | `paid`), `total_amount`, `paid_at`, `notes`. (`overdue` is derived when `status = unpaid` and `today > due_date`).
+6. `invoice_items`: `id`, `invoice_id` (FK), `description`, `qty`, `unit_price`, `subtotal`.
+7. `transactions`: `id`, `book_id` (FK), `category_id` (FK), `invoice_id` (nullable unique FK), `type` (`income` | `expense`), `amount`, `payment_method` (`cash` | `transfer` | `qris`), `transaction_date`, `note`.
+
+### Core Invariant: Mark Invoice as Paid
+`POST /api/v1/books/{book}/invoices/{invoice}/mark-paid` must execute inside `DB::transaction()` with row locking (`lockForUpdate()`), be idempotent if already `paid`, update `status = paid` and `paid_at`, and create one linked `income` record in `transactions`.
+
+## 3. REST API Endpoints (`/api/v1`)
+
+- **Auth:** `POST /auth/register`, `POST /auth/login`, `POST /auth/logout`
+- **Books & Categories:** `GET/POST /books`, `PATCH/DELETE /books/{book}`, `GET/POST /books/{book}/categories`
+- **Cashflow:** `GET /books/{book}/summary?month=YYYY-MM`, `GET/POST /books/{book}/transactions`, `PATCH/DELETE /books/{book}/transactions/{transaction}`
+- **Customers & Invoices:** `GET/POST /books/{book}/customers`, `GET/POST /books/{book}/invoices`, `GET/PATCH /books/{book}/invoices/{invoice}`, `POST /books/{book}/invoices/{invoice}/mark-paid`, `GET /books/{book}/invoices/{invoice}/pdf`
+
+All book-scoped endpoints enforce Sanctum authentication and `BookPolicy` ownership checks.
+
+## 4. Flutter Screens (MVP v1)
+
+1. Login & Register
+2. Dashboard & Book Switcher
+3. Daily Transactions (List & Filter)
+4. Add / Edit Transaction Form
+5. Invoice List (All / Unpaid / Overdue / Paid)
+6. Create Invoice Form (Customer + Line Items)
+7. Invoice Detail (`wa.me` Reminder, Mark Paid, Share PDF)
+
+## 5. Execution Milestones (2 Weeks)
+
+- **Days 1–3:** Monorepo setup, Laravel 13 backend, 7-table migrations, seeders, Sanctum auth, and policies.
+- **Days 4–6:** REST API implementation, atomic `mark-paid` feature tests, and Filament v5 admin resources/widgets.
+- **Days 7–11:** Flutter 7-screen MVP tested on Android device and iOS Simulator.
+- **Days 12–14:** Invoice PDF (`dompdf`), demo recording, screenshots, and final README polish.
